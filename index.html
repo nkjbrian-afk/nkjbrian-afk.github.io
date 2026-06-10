@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>brick&amp;beast Toy Shop</title>
+  <style>
+    :root {
+      --paper: #f7eedb;
+      --ink: #071d3b;
+      --muted: #66625b;
+      --gold: #e4ad22;
+      --red: #df3d32;
+      --blue: #1d638d;
+      --green: #73a940;
+      --card: rgba(255, 248, 229, .88);
+      --line: rgba(87, 66, 28, .18);
+      --shadow: 0 18px 42px rgba(88, 62, 22, .13);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Arial Rounded MT Bold", "Trebuchet MS", "Noto Sans TC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.58) 0 1px, transparent 2px),
+        radial-gradient(circle at 70% 38%, rgba(99,72,30,.08) 0 1px, transparent 2px),
+        linear-gradient(90deg, rgba(80,55,18,.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 7px 7px, 9px 9px, 52px 52px, auto;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 0 48%, rgba(85,57,20,.08) 100%);
+      mix-blend-mode: multiply;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; font: inherit; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 82px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 22px;
+      padding: 14px clamp(18px, 3.2vw, 34px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 238, 219, .86);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 950;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: clamp(16px, 3.1vw, 42px);
+      text-transform: uppercase;
+      font-size: clamp(.95rem, 2vw, 1.35rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+    }
+
+    .nav-link svg {
+      width: 24px;
+      height: 24px;
+      opacity: 0;
+      transform: translateY(8px) scale(.7);
+      transition: .22s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform .22s ease;
+    }
+
+    .nav-link:hover svg,
+    .nav-link:focus-visible svg {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after { transform: scaleX(1); }
+
+    .cart-button {
+      justify-self: end;
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: transform .18s ease;
+    }
+
+    .cart-button:hover { transform: translateY(-3px) rotate(-5deg); }
+
+    .cart-dot {
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ff2418;
+      box-shadow: 0 0 0 4px rgba(255,255,255,.32);
+      animation: pulseDot 1.7s ease-in-out infinite;
+    }
+
+    .hero {
+      min-height: calc(100vh - 82px);
+      display: grid;
+      place-items: center;
+      padding: clamp(46px, 8vh, 86px) 20px 42px;
+      text-align: center;
+    }
+
+    .hero-inner {
+      width: min(930px, 100%);
+      display: grid;
+      justify-items: center;
+    }
+
+    .hero-art {
+      width: min(440px, 82vw);
+      filter: drop-shadow(0 18px 10px rgba(105, 70, 22, .16));
+      transform-origin: 50% 90%;
+      animation: heroFloat 4.8s ease-in-out infinite;
+    }
+
+    .hero-title {
+      margin: 18px 0 6px;
+      font-size: clamp(3rem, 8.2vw, 6rem);
+      line-height: .88;
+      letter-spacing: .01em;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 16px;
+      max-width: 760px;
+      color: var(--muted);
+      font-family: Arial, "Noto Sans TC", sans-serif;
+      font-size: clamp(1rem, 2.2vw, 1.22rem);
+      line-height: 1.6;
+    }
+
+    .gold-button,
+    .club-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 50px;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 34px;
+      color: #fff;
+      background: var(--gold);
+      box-shadow: 0 8px 0 rgba(126, 84, 6, .14);
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .gold-button:hover,
+    .club-button:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 0 rgba(126, 84, 6, .13);
+      filter: saturate(1.1);
+    }
+
+    .collection,
+    .project-grid {
+      display: grid;
+      gap: 28px;
+    }
+
+    .collection {
+      width: min(910px, calc(100% - 32px));
+      margin: 54px auto 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .theme-card,
+    .project-card {
+      position: relative;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      cursor: pointer;
+      perspective: 800px;
+    }
+
+    .theme-picture,
+    .project-picture {
+      min-height: 214px;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.64);
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .theme-card:hover .theme-picture,
+    .project-card:hover .project-picture {
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-8px);
+      box-shadow: 0 24px 52px rgba(88, 62, 22, .18);
+    }
+
+    .theme-card h2 {
+      margin: 16px 0 0;
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .below-line {
+      margin-top: 48px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 22px 20px 16px;
+      display: grid;
+      place-items: center;
+      gap: 14px;
+    }
+
+    .club-button {
+      min-width: 230px;
+      background: var(--red);
+      text-transform: none;
+      font-size: 1.38rem;
+      box-shadow: 0 8px 0 rgba(116, 32, 22, .13);
+    }
+
+    .domain {
+      margin: 0;
+      color: #666056;
+      font-size: 1rem;
+      letter-spacing: .02em;
+    }
+
+    .projects {
+      width: min(1020px, calc(100% - 32px));
+      margin: 56px auto 76px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: .92;
+      font-weight: 950;
+      text-transform: uppercase;
+    }
+
+    .section-heading p,
+    .project-card p,
+    .modal-panel p,
+    .drawer p {
+      color: var(--muted);
+      line-height: 1.55;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+    }
+
+    .section-heading p { max-width: 390px; margin: 0; }
+    .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .project-card { display: block; color: var(--ink); }
+    .project-picture { min-height: 188px; }
+    .project-card h3 { margin: 14px 0 8px; font-size: 1.28rem; font-weight: 900; }
+    .project-card p { margin: 0; }
+
+    .project-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(229, 175, 35, .18);
+      font-size: .9rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .creator {
+      position: fixed;
+      left: 30px;
+      bottom: 88px;
+      z-index: 18;
+      width: 270px;
+      pointer-events: none;
+    }
+
+    .avatar-button {
+      pointer-events: auto;
+      display: grid;
+      place-items: center;
+      width: 106px;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #79b7d8;
+      box-shadow: 0 12px 30px rgba(34, 72, 96, .19);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .18s ease;
+    }
+
+    .avatar-button:hover { transform: translateY(-4px) rotate(-4deg); }
+    .creator-label { margin: 12px 0 0; color: #6c675f; font-family: Arial, "Noto Sans TC", sans-serif; font-size: 1rem; }
+    .intro-burst { position: absolute; left: 64px; bottom: 74px; }
+
+    .intro-chip {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      min-width: 214px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 248, 229, .96);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-size: .95rem;
+      font-weight: 800;
+      opacity: 0;
+      transform: translate(0, 0) scale(.3);
+      transform-origin: left bottom;
+      transition: transform .42s cubic-bezier(.2, 1.15, .28, 1), opacity .2s ease;
+      white-space: nowrap;
+    }
+
+    .creator.open .intro-chip { opacity: 1; }
+    .creator.open .intro-chip:nth-child(1) { transform: translate(56px, -126px) scale(1) rotate(-5deg); }
+    .creator.open .intro-chip:nth-child(2) { transform: translate(114px, -70px) scale(1) rotate(2deg); transition-delay: .05s; }
+    .creator.open .intro-chip:nth-child(3) { transform: translate(70px, -14px) scale(1) rotate(-2deg); transition-delay: .1s; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 40;
+      width: min(390px, 100%);
+      height: 100vh;
+      padding: 24px;
+      background: rgba(247, 238, 219, .97);
+      border-left: 1px solid var(--line);
+      box-shadow: -24px 0 54px rgba(36, 28, 13, .16);
+      transform: translateX(105%);
+      transition: transform .3s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer h2,
+    .modal-panel h2 {
+      margin: 0 0 12px;
+      font-size: 2.2rem;
+      line-height: .95;
+      text-transform: uppercase;
+    }
+
+    .drawer-close {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--red);
+      cursor: pointer;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(7, 29, 59, .42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: min(780px, 100%);
+      max-height: min(86vh, 760px);
+      overflow: auto;
+      padding: 26px;
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 28px 70px rgba(7,29,59,.22);
+      transform: translateY(18px);
+      transition: transform .22s ease;
+      text-align: center;
+    }
+
+    .modal.open .modal-panel { transform: translateY(0); }
+    .modal-art { width: 170px; margin: 0 auto 10px; display: block; }
+    .modal-image { width: 100%; max-height: 68vh; object-fit: contain; border-radius: var(--radius); box-shadow: var(--shadow); background: #111; }
+
+    .spark {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      pointer-events: none;
+      z-index: 60;
+      animation: pop .62s ease-out forwards;
+    }
+
+    .reveal { opacity: 0; transform: translateY(24px); }
+    .reveal.in { animation: reveal .58s cubic-bezier(.2, 1, .3, 1) forwards; }
+    svg .stroke { stroke: rgba(7, 29, 59, .24); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0) rotate(-.8deg); }
+      50% { transform: translateY(-12px) rotate(.8deg); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    @keyframes pop {
+      to { transform: translate(var(--x), var(--y)) scale(.1); opacity: 0; }
+    }
+
+    @keyframes reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .site-header { grid-template-columns: 1fr auto; gap: 10px; }
+      .nav { grid-column: 1 / -1; order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; padding-top: 8px; }
+      .hero { min-height: auto; }
+      .collection, .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-heading { align-items: start; flex-direction: column; }
+      .creator { bottom: 70px; transform: scale(.9); transform-origin: left bottom; }
+    }
+
+    @media (max-width: 620px) {
+      .site-header { min-height: 70px; padding: 14px 16px; }
+      .nav { gap: 18px; font-size: .94rem; }
+      .nav-link svg { opacity: 1; transform: none; width: 20px; }
+      .hero { padding-top: 32px; }
+      .hero-title { font-size: clamp(2.8rem, 15vw, 4.8rem); }
+      .collection, .project-grid { grid-template-columns: 1fr; gap: 22px; }
+      .theme-picture, .project-picture { min-height: 190px; }
+      .below-line { margin-top: 32px; }
+      .projects { margin-bottom: 190px; }
+      .creator { left: 18px; bottom: 72px; width: 250px; transform: scale(.78); }
+      .creator.open .intro-chip:nth-child(1) { transform: translate(32px, -142px) scale(1) rotate(-5deg); }
+      .creator.open .intro-chip:nth-child(2) { transform: translate(64px, -86px) scale(1) rotate(2deg); }
+      .creator.open .intro-chip:nth-child(3) { transform: translate(40px, -30px) scale(1) rotate(-2deg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" data-spark>BRICK &amp; BEAST</a>
+    <nav class="nav" aria-label="主要導覽">
+      <a class="nav-link" href="#sets" data-spark><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="23" width="28" height="17" rx="2" fill="#e5af23"/><rect x="16" y="13" width="18" height="12" rx="2" fill="#1d638d"/><circle cx="20" cy="13" r="3" fill="#e5af23"/><circle cx="30" cy="13" r="3" fill="#e5af23"/></svg>Sets</a>
+      <a class="nav-link" href="#dinosaurs" data-spark><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#73a940" d="M9 31c5-12 14-20 27-15 5 2 5 7 1 10 4 2 5 7 1 10-7 5-20 2-29-5z"/><circle cx="34" cy="19" r="2" fill="#071d3b"/></svg>Dinosaurs</a>
+      <a class="nav-link" href="#cars" data-spark><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#df3d32" d="M7 29l5-9h20l8 9v7H7z"/><circle cx="16" cy="36" r="5" fill="#071d3b"/><circle cx="34" cy="36" r="5" fill="#071d3b"/><path fill="#7fb6c9" d="M15 22h13l4 5H12z"/></svg>Die-Cast</a>
+      <a class="nav-link" href="#projects" data-spark><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#e5af23" d="M24 6l5 13h13l-11 8 5 14-12-9-12 9 5-14-11-8h13z"/></svg>Projects</a>
+      <a class="nav-link" href="#contact" data-spark><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="13" width="32" height="23" rx="3" fill="#fff8e5"/><path d="M10 15l14 13 14-13" fill="none" class="stroke"/></svg>Contact</a>
+    </nav>
+    <button class="cart-button" id="cartButton" type="button" aria-label="打開購物車">
+      <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M9 9h6l5 22h18l4-15H18" fill="none" stroke="#071d3b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="39" r="4" fill="#071d3b"/><circle cx="37" cy="39" r="4" fill="#071d3b"/></svg>
+      <span class="cart-dot"></span>
+    </button>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-inner">
+        <svg class="hero-art" viewBox="0 0 480 400" role="img" aria-label="積木城堡、恐龍模型與紅色小汽車模型插圖">
+          <ellipse cx="248" cy="346" rx="202" ry="30" fill="#dfb86a" opacity=".44"/>
+          <g>
+            <rect x="166" y="224" width="220" height="88" fill="#76a841"/><rect x="134" y="196" width="70" height="118" fill="#1d638d"/><rect x="204" y="166" width="132" height="148" fill="#1d638d"/><rect x="336" y="182" width="62" height="132" fill="#1d638d"/><rect x="166" y="158" width="94" height="52" fill="#1d638d"/><rect x="260" y="116" width="60" height="94" fill="#1d638d"/>
+            <rect x="142" y="188" width="92" height="22" fill="#e5af23"/><rect x="230" y="188" width="106" height="22" fill="#e5af23"/><rect x="336" y="172" width="74" height="44" fill="#e5af23"/><rect x="154" y="126" width="70" height="42" fill="#e5af23"/><rect x="252" y="90" width="48" height="34" fill="#e5af23"/>
+            <path d="M250 313v-36c0-24 38-24 38 0v36z" fill="#f7eedb"/><path d="M198 210v-34c0-22 34-22 34 0v34z" fill="#f7eedb"/><path d="M278 116l21-43 21 43z" fill="#1d638d"/><path d="M150 158l18-37 18 37z" fill="#1d638d"/>
+            <path d="M164 127c30-16 46 15 75-1v33c-31 17-48-16-75 0z" fill="#df3d32"/><path d="M300 70c33-17 52 16 84-1v34c-33 18-52-16-84 0z" fill="#df3d32"/><rect x="294" y="68" width="13" height="59" rx="5" fill="#df3d32"/><rect x="158" y="124" width="11" height="55" rx="4" fill="#df3d32"/>
+          </g>
+          <g>
+            <path d="M118 257c0-45 18-77 53-75 20 1 30 16 28 31 11 0 20 8 22 18-20 3-36-2-51-14-3 29-6 55-31 73 16 7 27 17 32 30h-31c-8-12-18-12-26 0H87c3-12 14-22 31-29z" fill="#73a940"/><path d="M96 276c-24 0-42-12-58-32 26 8 47 3 80-12z" fill="#73a940"/><circle cx="179" cy="198" r="4" fill="#071d3b"/><path d="M186 215c8 3 17 2 25-2" fill="none" class="stroke"/><rect x="75" y="166" width="9" height="86" rx="3" fill="#4e7d35"/><path d="M84 169c20-10 34 10 55 0v24c-21 10-35-10-55 0z" fill="#df3d32"/>
+          </g>
+          <g>
+            <path d="M282 285c12-34 41-48 93-45 47 3 78 22 84 55l-20 17H298z" fill="#df3d32"/><path d="M321 247h55c24 0 38 10 51 26H293c7-12 16-21 28-26z" fill="#b82421"/><path d="M326 253h43c18 0 29 6 39 17H309c5-8 10-14 17-17z" fill="#78a9bc"/><rect x="283" y="289" width="168" height="18" fill="#98251f"/><circle cx="330" cy="308" r="27" fill="#222831"/><circle cx="330" cy="308" r="14" fill="#c9c2b3"/><circle cx="424" cy="308" r="27" fill="#222831"/><circle cx="424" cy="308" r="14" fill="#c9c2b3"/>
+          </g>
+        </svg>
+        <h1 class="hero-title">BUILD.<br>PLAY. COLLECT.</h1>
+        <p class="hero-subtitle">A curated shop for builders of every age — from first bricks to prized collectibles.</p>
+        <a class="gold-button" href="#sets" data-spark><svg viewBox="0 0 48 48" width="24" aria-hidden="true"><path fill="#fff" d="M11 16h26v20H11z"/><circle cx="18" cy="16" r="4" fill="#fff"/><circle cx="30" cy="16" r="4" fill="#fff"/></svg>Shop the Collection</a>
+
+        <div class="collection" id="sets">
+          <button class="theme-card reveal" type="button" data-theme="sets" data-title="Building Sets" data-copy="Stack towers, castles, bridges and tiny worlds with bright block sets made for repeat rebuilding.">
+            <span class="theme-picture"><svg viewBox="0 0 230 180" width="210" aria-hidden="true"><ellipse cx="112" cy="156" rx="86" ry="12" fill="#dfb86a" opacity=".4"/><rect x="76" y="86" width="34" height="60" fill="#1d638d"/><rect x="110" y="62" width="40" height="84" fill="#e5af23"/><rect x="150" y="92" width="42" height="54" fill="#df3d32"/><rect x="62" y="116" width="36" height="30" fill="#73a940"/><path d="M108 146v-32c0-21 34-21 34 0v32z" fill="#f7eedb"/><path d="M85 86l10-22 10 22z" fill="#1d638d"/><path d="M78 66c20-10 33 11 53 0v20c-20 10-33-11-53 0z" fill="#df3d32"/><rect x="75" y="62" width="7" height="36" rx="3" fill="#df3d32"/><rect x="31" y="140" width="26" height="14" fill="#1d638d"/><rect x="52" y="126" width="28" height="18" fill="#e5af23"/><rect x="146" y="142" width="32" height="13" fill="#73a940"/><rect x="170" y="132" width="24" height="16" fill="#e5af23"/></svg></span>
+            <h2>Building Sets</h2>
+          </button>
+          <button class="theme-card reveal" id="dinosaurs" type="button" data-theme="dinos" data-title="Dinosaurs" data-copy="Friendly prehistoric models with story-card details, poseable tails and shelf-ready colors.">
+            <span class="theme-picture"><svg viewBox="0 0 230 180" width="210" aria-hidden="true"><ellipse cx="110" cy="148" rx="92" ry="11" fill="#dfb86a" opacity=".38"/><path d="M42 126c12-45 49-79 91-57 16 8 19 24 6 35 18 1 31 10 35 24-35 8-58-4-77-26-5 25-18 43-41 53 15 7 24 14 28 23H60c-5-10-15-9-22 0H17c2-13 12-21 25-26z" fill="#73a940"/><circle cx="128" cy="76" r="4" fill="#071d3b"/><path d="M135 90c11 5 21 4 31-2" fill="none" class="stroke"/><path d="M152 135c8-31 35-48 62-34 13 7 12 21 0 27 10 4 16 12 17 23-28 3-50-3-65-22-3 17-9 29-20 38h-27c4-13 14-23 33-32z" fill="#5aa3bd"/><circle cx="200" cy="108" r="3" fill="#071d3b"/></svg></span>
+            <h2>Dinosaurs</h2>
+          </button>
+          <button class="theme-card reveal" id="cars" type="button" data-theme="cars" data-title="Die-Cast Cars" data-copy="Pocket-size classics, polished racers and garage favorites for careful collectors.">
+            <span class="theme-picture"><svg viewBox="0 0 230 180" width="210" aria-hidden="true"><ellipse cx="116" cy="143" rx="86" ry="12" fill="#dfb86a" opacity=".38"/><path d="M30 104c11-35 48-49 105-45 43 3 72 20 78 52l-21 18H45z" fill="#df3d32"/><path d="M72 66h57c25 0 40 8 55 27H48c8-13 15-21 24-27z" fill="#b82421"/><path d="M76 71h47c18 0 32 5 44 18H60c5-8 10-14 16-18z" fill="#78a9bc"/><rect x="36" y="105" width="164" height="18" fill="#98251f"/><circle cx="78" cy="126" r="25" fill="#222831"/><circle cx="78" cy="126" r="13" fill="#c9c2b3"/><circle cx="169" cy="126" r="25" fill="#222831"/><circle cx="169" cy="126" r="13" fill="#c9c2b3"/></svg></span>
+            <h2>Die-Cast Cars</h2>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="below-line" id="contact">
+      <button class="club-button" id="clubButton" type="button" data-spark>Join the Club</button>
+      <p class="domain">brickandbeast.shop</p>
+    </section>
+
+    <section class="projects" id="projects">
+      <div class="section-heading reveal">
+        <h2>GitHub<br>Project Boxes</h2>
+        <p>Each hero has a matching project card and link, styled like the collection boxes from the reference layout.</p>
+      </div>
+      <div class="project-grid">
+        <a class="project-card reveal" href="https://github.com/" target="_blank" rel="noreferrer" data-spark><span class="project-picture"><svg viewBox="0 0 230 160" width="190" aria-hidden="true"><rect x="68" y="76" width="35" height="58" fill="#1d638d"/><rect x="103" y="50" width="42" height="84" fill="#e5af23"/><rect x="145" y="82" width="42" height="52" fill="#df3d32"/><path d="M100 134v-30c0-20 34-20 34 0v30z" fill="#f7eedb"/><rect x="42" y="127" width="28" height="15" fill="#73a940"/><rect x="154" y="133" width="36" height="13" fill="#1d638d"/></svg></span><h3>Brick Castle Builder</h3><p>積木主題的組裝展示頁，含拖曳排列與收藏狀態。</p><span class="project-pill">GitHub</span></a>
+        <a class="project-card reveal" href="#" id="dinoGuideLink" data-spark><span class="project-picture"><svg viewBox="0 0 230 160" width="190" aria-hidden="true"><path d="M38 118c11-44 48-74 88-54 16 8 18 24 6 34 17 1 29 10 33 23-35 7-56-4-74-25-6 25-17 42-39 52 14 6 22 12 27 20H54c-4-9-14-8-21 0H13c2-12 11-20 25-25z" fill="#73a940"/><circle cx="121" cy="72" r="4" fill="#071d3b"/><path d="M142 124c8-29 34-45 60-31 12 6 12 20 0 26 10 3 15 11 16 21-27 4-48-2-62-20-3 16-9 28-20 36h-26c5-12 14-22 32-32z" fill="#5aa3bd"/></svg></span><h3>Dino Model Guide</h3><p>點擊這個 GitHub 連結樣式卡片，會跳出三角龍模型價目與構造圖。</p><span class="project-pill">GitHub</span></a>
+        <a class="project-card reveal" href="https://github.com/" target="_blank" rel="noreferrer" data-spark><span class="project-picture"><svg viewBox="0 0 230 160" width="190" aria-hidden="true"><path d="M28 100c11-33 46-46 102-42 42 3 70 19 76 49l-20 17H44z" fill="#df3d32"/><path d="M69 65h55c24 0 39 8 53 25H46c7-12 14-20 23-25z" fill="#b82421"/><path d="M73 70h45c18 0 30 5 42 17H58c5-8 9-13 15-17z" fill="#78a9bc"/><circle cx="75" cy="122" r="24" fill="#222831"/><circle cx="166" cy="122" r="24" fill="#222831"/><circle cx="75" cy="122" r="12" fill="#c9c2b3"/><circle cx="166" cy="122" r="12" fill="#c9c2b3"/></svg></span><h3>Die-Cast Garage</h3><p>小汽車模型車庫介面，展示車款、年代與收藏連結。</p><span class="project-pill">GitHub</span></a>
+      </div>
+    </section>
+  </main>
+
+  <aside class="creator" id="creator">
+    <button class="avatar-button" id="avatarButton" type="button" aria-label="展開店面介紹">
+      <svg viewBox="0 0 120 120" width="104" height="104" role="img" aria-label="個人代表大頭照"><circle cx="60" cy="60" r="60" fill="#79b7d8"/><rect x="35" y="29" width="50" height="57" rx="14" fill="#94c3df"/><rect x="43" y="20" width="34" height="18" rx="5" fill="#94c3df"/><rect x="46" y="18" width="28" height="8" rx="4" fill="#79b7d8"/><path d="M38 38h44M38 76h44" fill="none" stroke="#123d62" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="56" r="5" fill="#071d3b"/><circle cx="72" cy="56" r="5" fill="#071d3b"/><path d="M50 69c7 9 14 9 21 0" fill="none" stroke="#071d3b" stroke-width="4" stroke-linecap="round"/><circle cx="45" cy="53" r="2" fill="#fff"/><circle cx="69" cy="53" r="2" fill="#fff"/></svg>
+    </button>
+    <p class="creator-label">Featured Creator: Maya R.</p>
+    <div class="intro-burst" aria-hidden="true"><span class="intro-chip">Curated bricks, beasts and classics.</span><span class="intro-chip">New shelf stories every week.</span><span class="intro-chip">Built for playful collectors.</span></div>
+  </aside>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="關閉">x</button>
+    <h2>Cart Preview</h2>
+    <p>你的收藏車目前放著：積木城堡、恐龍模型、小汽車模型。這裡用互動抽屜呈現購物車連結，風格對應右上角圖示。</p>
+    <svg viewBox="0 0 230 180" width="100%" aria-hidden="true"><rect x="54" y="76" width="46" height="58" fill="#1d638d"/><rect x="100" y="50" width="40" height="84" fill="#e5af23"/><path d="M44 148c12-41 46-70 84-51 15 8 18 23 6 33 16 1 27 9 31 22-33 7-53-4-70-23-5 24-16 39-38 49z" fill="#73a940"/><path d="M116 130c10-27 38-39 78-35 31 3 51 15 56 38l-15 13H128z" fill="#df3d32"/></svg>
+  </aside>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div id="modalArt"></div>
+      <h2 id="modalTitle">Building Sets</h2>
+      <p id="modalCopy"></p>
+      <button class="gold-button" id="modalClose" type="button">Back to Shop</button>
+    </div>
+  </div>
+
+  <script>
+    const dinoImageSrc = "file:///C:/Users/nkjbr/AppData/Local/Temp/codex-clipboard-d3b90a2e-29d6-4c41-b5d9-900a844b5a0a.png";
+    const creator = document.querySelector("#creator");
+    const avatarButton = document.querySelector("#avatarButton");
+    const drawer = document.querySelector("#drawer");
+    const cartButton = document.querySelector("#cartButton");
+    const drawerClose = document.querySelector("#drawerClose");
+    const modal = document.querySelector("#modal");
+    const modalTitle = document.querySelector("#modalTitle");
+    const modalCopy = document.querySelector("#modalCopy");
+    const modalArt = document.querySelector("#modalArt");
+    const modalClose = document.querySelector("#modalClose");
+    const arts = {
+      sets: document.querySelector('[data-theme="sets"] .theme-picture').innerHTML,
+      dinos: document.querySelector('[data-theme="dinos"] .theme-picture').innerHTML,
+      cars: document.querySelector('[data-theme="cars"] .theme-picture').innerHTML
+    };
+
+    function sparkle(x, y) {
+      const colors = ["#e5af23", "#df3d32", "#1d638d", "#73a940"];
+      for (let i = 0; i < 16; i += 1) {
+        const dot = document.createElement("span");
+        const angle = Math.PI * 2 * (i / 16);
+        const distance = 32 + Math.random() * 54;
+        dot.className = "spark";
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty("--x", `${Math.cos(angle) * distance}px`);
+        dot.style.setProperty("--y", `${Math.sin(angle) * distance}px`);
+        document.body.appendChild(dot);
+        dot.addEventListener("animationend", () => dot.remove());
+      }
+    }
+
+    function openModal(title, copy, artHtml) {
+      modalTitle.textContent = title;
+      modalCopy.textContent = copy;
+      modalArt.innerHTML = artHtml;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    document.querySelectorAll("[data-spark]").forEach(item => item.addEventListener("click", event => sparkle(event.clientX, event.clientY)));
+    avatarButton.addEventListener("click", () => {
+      creator.classList.toggle("open");
+      const rect = avatarButton.getBoundingClientRect();
+      sparkle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    cartButton.addEventListener("click", event => {
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      sparkle(event.clientX, event.clientY);
+    });
+    drawerClose.addEventListener("click", () => {
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    });
+
+    document.querySelectorAll(".theme-card").forEach(card => {
+      card.addEventListener("mousemove", event => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--ry", `${((event.clientX - rect.left) / rect.width - .5) * 8}deg`);
+        card.style.setProperty("--rx", `${((event.clientY - rect.top) / rect.height - .5) * -8}deg`);
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.setProperty("--ry", "0deg");
+        card.style.setProperty("--rx", "0deg");
+      });
+      card.addEventListener("click", event => {
+        openModal(card.dataset.title, card.dataset.copy, `<span class="modal-art">${arts[card.dataset.theme]}</span>`);
+        sparkle(event.clientX, event.clientY);
+      });
+    });
+
+    document.querySelector("#dinoGuideLink").addEventListener("click", event => {
+      event.preventDefault();
+      openModal(
+        "Dino Model Guide",
+        "三角龍 1:50 模型價目與構造說明圖。",
+        `<img class="modal-image" src="${dinoImageSrc}" alt="三角龍 1:50 模型價目與構造說明圖">`
+      );
+      sparkle(event.clientX, event.clientY);
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeModal();
+    });
+    document.querySelector("#clubButton").addEventListener("click", event => {
+      event.currentTarget.textContent = "Welcome Builder!";
+      setTimeout(() => { event.currentTarget.textContent = "Join the Club"; }, 1600);
+    });
+    window.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeModal();
+        drawer.classList.remove("open");
+        creator.classList.remove("open");
+      }
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .18 });
+    document.querySelectorAll(".reveal").forEach(item => observer.observe(item));
+  </script>
+</body>
+</html>
